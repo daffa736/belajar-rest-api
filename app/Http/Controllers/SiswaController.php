@@ -74,10 +74,28 @@ class SiswaController extends Controller
 
     /**
      * Update the specified resource in storage.
-     */
+    */
     public function update(Request $request, Siswa $siswa)
     {
-        //
+        $s = Siswa::findOrFail($siswa->id);
+        if(!$s){
+            return response()->json([
+                'status' => 'Gagal',
+                'massage' => 'Data Tidak ditemukan',
+            ],404);
+        }
+
+        $validasi = $request->validate([
+            'nama' => ['required','string','max:12'],
+            'kelas' => ['required','string','max:12'],
+            'jk' => ['required','string','max:12'],
+        ]);
+        $s->update($validasi);
+           return response()->json([
+            'status' => 'berhasil',
+            'massage' => 'data diperbarui',
+            'data' => $s
+        ],200);
     }
 
     /**
@@ -85,6 +103,17 @@ class SiswaController extends Controller
      */
     public function destroy(Siswa $siswa)
     {
-        //
+        $s = Siswa::findOrFail($siswa->id);
+          if(!$s){
+            return response()->json([
+                'status' => 'Gagal',
+                'massage' => 'Data Tidak ditemukan',
+            ],404);
+        }
+         $s->delete();
+           return response()->json([
+            'status' => 'berhasil',
+            'massage' => 'data dihapus',
+        ],200);
     }
 }
